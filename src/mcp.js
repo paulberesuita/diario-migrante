@@ -6,7 +6,7 @@
 //   claude mcp add --transport http diario https://diariomigrante.com/mcp
 
 import { edicionMarkdown, noticiaMarkdown, noticiaPath, fechaLarga, ORIGIN } from './pages.js';
-import { getFechas, fechaPath, TIPOS } from './fechas.js';
+import { getFechas, fechaPath, TIPOS, hoyET } from './fechas.js';
 
 const PROTOCOL = '2025-06-18';
 const SUPPORTED = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -180,7 +180,7 @@ async function callTool(name, args, env, deps) {
 
   if (name === 'proximas_fechas') {
     const dias = Math.min(Math.max(parseInt(args.dias) || 60, 1), 365);
-    const hoy = new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10);
+    const hoy = hoyET();
     const desde = args.pasadas ? new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 10) : hoy;
     const hasta = new Date(Date.now() + dias * 86400000).toISOString().slice(0, 10);
     const fechas = await getFechas(env, { desde, hasta });

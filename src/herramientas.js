@@ -10,6 +10,7 @@
 //   GET /api/herramientas        JSON · POST /api/herramientas/:slug (X-API-Key)
 
 import { ORIGIN, esc, fechaMin, headHtml, seccionesHtml, mdToHtml, SUSCRIBIR_COL } from './pages.js';
+import { hoyET, diaValido } from './fechas.js';
 
 export const SLUGS = ['tiempos-de-procesamiento', 'boletin-de-visas', 'tarifas', 'tps'];
 
@@ -36,7 +37,7 @@ export async function upsertHerramienta(env, slug, raw) {
   const body = String(raw.body || '').trim();
   if (title.length < 4) throw new Error('title required');
   if (body.length < 200) throw new Error('body too short (min 200 chars)');
-  const checked = /^\d{4}-\d{2}-\d{2}$/.test(raw.checked_at || '') ? raw.checked_at : new Date().toISOString().slice(0, 10);
+  const checked = diaValido(raw.checked_at || '') ? raw.checked_at : hoyET();
   const orden = Number.isInteger(raw.orden) ? raw.orden : (SLUGS.indexOf(slug) >= 0 ? SLUGS.indexOf(slug) : 99);
   await env.DB.prepare(
     `INSERT INTO herramientas (slug, title, intro, body, source_name, source_url, checked_at, orden, updated_at)

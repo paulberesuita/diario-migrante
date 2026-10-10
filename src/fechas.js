@@ -19,7 +19,14 @@ const tipoEs = k => TIPOS[k] || TIPOS.otro;
 
 export const fechaPath = f => `/calendario/${f.id}/${slugify(f.title)}`;
 
-const hoyET = () => new Date(Date.now() - 4 * 3600 * 1000).toISOString().slice(0, 10);
+// Today's date in Atlanta, DST-aware (en-CA formats as YYYY-MM-DD).
+export const hoyET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+// A real calendar day: right shape AND survives a round trip (rejects Feb 30, month 13).
+export const diaValido = d => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  const t = new Date(d + 'T00:00:00Z');
+  return !isNaN(t) && t.toISOString().slice(0, 10) === d;
+};
 const addDays = (day, n) => new Date(new Date(day + 'T00:00:00Z').getTime() + n * 86400000).toISOString().slice(0, 10);
 const diffDays = (a, b) => Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000);
 
@@ -74,7 +81,7 @@ export async function insertFechas(items, env, { article = null } = {}) {
 function normalizeFecha(raw, article) {
   if (!raw || typeof raw !== 'object') return null;
   const day = String(raw.day || raw.date || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || isNaN(new Date(day + 'T00:00:00Z'))) return null;
+  if (!diaValido(day)) return null;
   const title = String(raw.title || '').trim().replace(/\s+/g, ' ').slice(0, 120);
   if (title.length < 6) return null;
   const kind = TIPOS[raw.kind] ? raw.kind : 'otro';

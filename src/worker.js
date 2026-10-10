@@ -556,8 +556,10 @@ async function subscribeEmail(env, email, name = null) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(addr) || addr.length > 254) {
     return { ok: false };
   }
-  const r = await env.DB.prepare('INSERT OR IGNORE INTO subscribers (email, name) VALUES (?, ?)')
-    .bind(addr, name ? String(name).slice(0, 120) : null).run();
+  // New address: insert. Known address that unsubscribed: switch it back on (and keep its name if the form sent none).
+  const r = await env.DB.prepare(
+    'INSERT INTO subscribers (email, name) VALUES (?, ?) ON CONFLICT(email) DO UPDATE SET active = 1, name = COALESCE(excluded.name, name) WHERE active = 0'
+  ).bind(addr, name ? String(name).slice(0, 120) : null).run();
   if (r.meta.changes > 0) {
     const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM subscribers WHERE active = 1').first();
     await postEvent(env, { type: 'subscriber', title: 'New subscriber', body: `${addr} — ${n.n} active` });
@@ -1208,7 +1210,9 @@ async function sendEditionToSubscribers(env, { force = false, to = null } = {}) 
     else errors.push({ status: r.status, detail: b });
   }
 
-  if (sent && !to) {
+  // Only mark the edition sent when every batch went out; a partial send leaves the guard
+  // unset so the 10 AM retry sends again (the batches that succeeded get a duplicate, nobody is skipped).
+  if (sent && !errors.length && !to) {
     await env.DB.prepare("INSERT OR REPLACE INTO edition_sends (day, sent_at, recipients) VALUES (?, datetime('now'), ?)")
       .bind(day, sent).run();
     await postEvent(env, {

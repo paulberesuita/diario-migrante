@@ -1,5 +1,13 @@
 # Diario Migrante Changelog
 
+## October 10, 2026 — Volver a suscribirse
+
+- If you unsubscribed and sign up again, you're back on the list. Before, the site said it worked and nothing happened.
+- The calendar's "today" and "tomorrow" follow Atlanta time through the winter clock change. They were drifting by an hour each night.
+- An edition that only half went out gets retried at 10 AM instead of being marked as sent.
+- A tool page can no longer be taken down by an impossible check date like the 30th of February.
+- These four came out of a bug hunt by 21 agents reading the whole codebase in seven minutes.
+
 ## September 17, 2026 — El diario tiene feed
 
 - Follow the paper from any reader: **diariomigrante.com/feed.xml** carries the latest 40 stories, newest first, each with its summary, its source and its drawing.
