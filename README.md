@@ -41,7 +41,7 @@ It's a Cloudflare Worker with a D1 database and R2 for the drawings. Plain HTML,
 | `public/` | The stylesheet, page scripts and the masthead |
 | `docs/routines/` | The instructions the daily and weekly agents follow |
 | `scripts/` | Drawing tests and backfills |
-| `design/` | Design explorations |
+| `design/` | The newspaper logo |
 
 ## For AI agents
 
